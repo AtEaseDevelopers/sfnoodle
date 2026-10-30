@@ -16,8 +16,9 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
-        $schedule->command('CronJob:updatedo')
-        ->everyMinute();
+        // Disabled: spUpdateDeliveryOrderRate() needs a delivery_orders table, which sf-noodle doesn't have
+        // $schedule->command('CronJob:updatedo')
+        // ->everyMinute();
         // Keep this month and last month of api_logs
         $schedule->command('CronJob:pruneapilogs')
         ->lastDayOfMonth('23:00')
