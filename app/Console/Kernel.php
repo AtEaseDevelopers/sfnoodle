@@ -18,6 +18,10 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         $schedule->command('CronJob:updatedo')
         ->everyMinute();
+        // Keep this month and last month of api_logs
+        $schedule->command('CronJob:pruneapilogs')
+        ->lastDayOfMonth('23:00')
+        ->withoutOverlapping();
     }
 
     /**
