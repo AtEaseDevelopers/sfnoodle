@@ -24,17 +24,8 @@ class LogApiRequests
         try {
             $driver = Driver::where('session', $request->header('session'))->first();
 
-            Log::debug('Attempting to log API request', [
-                'method' => $request->method(),
-                'url' => $request->fullUrl(),
-                'headers' => $request->headers->all(),
-                'request_body' => $request->all(),
-                'status_code' => $response->getStatusCode(),
-                'ip_address' => $request->ip(),
-                'driver_id' => $driver ? $driver->id : null,
-                'timestamp' => now()->toDateTimeString()
-            ]);
-
+            // Requests are recorded in api_logs only. Also writing every one to laravel.log
+            // grew it to 14.7 GB until it could no longer be written and the whole site returned 500.
             $headers = $request->headers->all();
             $requestBody = $request->all();
             $responseBody = $this->getResponseContent($response);
@@ -44,15 +35,6 @@ class LogApiRequests
             // Skip response_body if it exceeds the safe length (e.g., 65535 for TEXT)
             $maxLength = 65535; // Adjust based on your column type
             $storeResponseBody = $responseLength <= $maxLength ? $encodedResponseBody : null;
-
-            if ($responseLength > $maxLength) {
-                Log::warning('Skipped storing response_body due to excessive length', [
-                    'url' => $request->fullUrl(),
-                    'response_length' => $responseLength,
-                    'max_length' => $maxLength,
-                    'timestamp' => now()->toDateTimeString()
-                ]);
-            }
 
             $log = ApiLog::create([
                 'method' => $request->method(),
